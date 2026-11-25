@@ -1,0 +1,17 @@
+nelmio_api_doc:
+    documentation:
+        info:
+            title: Warehouse WMS API
+            description: Stock, locations and movements of a (fictional) logistics warehouse.
+            version: 1.0.0
+        components:
+            securitySchemes:
+                ApiKey:
+                    type: apiKey
+                    in: header
+                    name: X-Api-Key
+        security:
+            - ApiKey: []
+    areas:
+        default:
+            path_patterns: ['^/api(?!/doc)']

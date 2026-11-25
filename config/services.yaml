@@ -1,0 +1,64 @@
+# This file is the entry point to configure your own services.
+# Files in the packages/ subdirectory configure your dependencies.
+
+# Put parameters here that don't need to change on each machine where the app is deployed
+# https://symfony.com/doc/current/best_practices.html#use-parameters-for-application-configuration
+parameters:
+    # Allocation strategy used when an issue does not name a location: largest_first | smallest_first
+    app.allocation_strategy: '%env(default:app.default_strategy:ALLOCATION_STRATEGY)%'
+    app.default_strategy: 'largest_first'
+    app.api_key: '%env(API_KEY)%'
+    app.notification_url: '%env(NOTIFICATION_SERVICE_URL)%'
+    app.notification_key: '%env(NOTIFICATION_SERVICE_API_KEY)%'
+
+services:
+    # default configuration for services in *this* file
+    _defaults:
+        autowire: true      # Automatically injects dependencies in your services.
+        autoconfigure: true # Automatically registers your services as commands, event subscribers, etc.
+
+    # makes classes in src/ available to be used as services
+    # this creates a service per class whose id is the fully-qualified class name
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/DependencyInjection/'
+            - '../src/Domain/Entity/'
+            - '../src/Domain/Event/'
+            - '../src/Domain/Allocation/Allocation.php'
+            - '../src/Application/Command/'
+            - '../src/Application/Query/Result/'
+            - '../src/UI/Http/Request/'
+            - '../src/Kernel.php'
+
+    # add more service definitions when explicit configuration is needed
+    # please note that last definitions always *replace* previous ones
+
+    # --- Ports → adapters -------------------------------------------------------
+    App\Domain\Repository\ProductRepositoryInterface: '@App\Infrastructure\Persistence\DoctrineProductRepository'
+    App\Domain\Repository\LocationRepositoryInterface: '@App\Infrastructure\Persistence\DoctrineLocationRepository'
+    App\Domain\Repository\StockItemRepositoryInterface: '@App\Infrastructure\Persistence\DoctrineStockItemRepository'
+    App\Domain\Repository\StockMovementRepositoryInterface: '@App\Infrastructure\Persistence\DoctrineStockMovementRepository'
+
+    App\Domain\Allocation\LargestStockFirst: ~
+    App\Domain\Allocation\SmallestStockFirst: ~
+    App\Domain\Allocation\AllocationStrategyInterface:
+        factory: ['@App\Infrastructure\AllocationStrategyFactory', 'create']
+        arguments: ['%app.allocation_strategy%']
+
+    App\Application\Notification\LowStockNotifierInterface:
+        factory: ['@App\Infrastructure\Notification\LowStockNotifierFactory', 'create']
+        arguments: ['%app.notification_url%']
+
+    App\Infrastructure\Notification\HttpLowStockNotifier:
+        arguments:
+            $baseUrl: '%app.notification_url%'
+            $apiKey: '%app.notification_key%'
+
+    App\UI\Http\EventListener\ApiKeyListener:
+        arguments:
+            $apiKey: '%app.api_key%'
+
+    App\UI\Http\Controller\:
+        resource: '../src/UI/Http/Controller/'
+        tags: ['controller.service_arguments']
