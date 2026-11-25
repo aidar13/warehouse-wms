@@ -1,0 +1,355 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "Warehouse WMS API",
+        "description": "Stock, locations and movements of a (fictional) logistics warehouse.",
+        "version": "1.0.0"
+    },
+    "paths": {
+        "/api/products": {
+            "post": {
+                "tags": [
+                    "Catalog"
+                ],
+                "summary": "Register a product",
+                "operationId": "post_app_ui_http_catalog_createproduct",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateProductRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created"
+                    },
+                    "409": {
+                        "description": "SKU already exists"
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                }
+            }
+        },
+        "/api/locations": {
+            "post": {
+                "tags": [
+                    "Catalog"
+                ],
+                "summary": "Register a storage location",
+                "operationId": "post_app_ui_http_catalog_createlocation",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreateLocationRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Created"
+                    },
+                    "409": {
+                        "description": "Code already exists"
+                    }
+                }
+            }
+        },
+        "/api/products/{sku}/stock": {
+            "get": {
+                "tags": [
+                    "Catalog"
+                ],
+                "summary": "Stock of a product: total and per-location breakdown",
+                "operationId": "get_app_ui_http_catalog_stock",
+                "parameters": [
+                    {
+                        "name": "sku",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Stock report"
+                    },
+                    "404": {
+                        "description": "Unknown SKU"
+                    }
+                }
+            }
+        },
+        "/api/stock/receive": {
+            "post": {
+                "tags": [
+                    "Stock"
+                ],
+                "summary": "Receive goods into a location",
+                "operationId": "post_app_ui_http_stock_receive",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/ReceiveStockRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Received; returns the updated stock report"
+                    },
+                    "404": {
+                        "description": "Unknown SKU or location"
+                    }
+                }
+            }
+        },
+        "/api/stock/issue": {
+            "post": {
+                "tags": [
+                    "Stock"
+                ],
+                "summary": "Issue goods; without location_code bins are chosen by the allocation strategy",
+                "operationId": "post_app_ui_http_stock_issue",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/IssueStockRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Issued; lists the picks per location"
+                    },
+                    "409": {
+                        "description": "Insufficient stock"
+                    }
+                }
+            }
+        },
+        "/api/stock/transfer": {
+            "post": {
+                "tags": [
+                    "Stock"
+                ],
+                "summary": "Move goods between locations",
+                "operationId": "post_app_ui_http_stock_transfer",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/TransferStockRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Transferred; returns the updated stock report"
+                    },
+                    "409": {
+                        "description": "Insufficient stock at the source"
+                    }
+                }
+            }
+        },
+        "/api/movements": {
+            "get": {
+                "tags": [
+                    "Stock"
+                ],
+                "summary": "Latest stock movements (newest first)",
+                "operationId": "get_app_ui_http_stock_movements",
+                "parameters": [
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 20,
+                            "maximum": 200,
+                            "minimum": 1
+                        }
+                    },
+                    {
+                        "name": "sku",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": null,
+                            "nullable": true
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Movements"
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "CreateProductRequest": {
+                "properties": {
+                    "sku": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 64,
+                        "pattern": "[A-Z0-9\\-]+"
+                    },
+                    "name": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 255
+                    },
+                    "reorderLevel": {
+                        "type": "integer",
+                        "default": 0,
+                        "minimum": 0
+                    }
+                },
+                "type": "object"
+            },
+            "CreateLocationRequest": {
+                "properties": {
+                    "code": {
+                        "type": "string",
+                        "default": "",
+                        "maxLength": 32,
+                        "pattern": "[A-Z0-9]+(-[A-Z0-9]+)*"
+                    },
+                    "description": {
+                        "type": "string",
+                        "default": null,
+                        "maxLength": 255,
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "ReceiveStockRequest": {
+                "properties": {
+                    "sku": {
+                        "type": "string",
+                        "default": ""
+                    },
+                    "locationCode": {
+                        "type": "string",
+                        "default": ""
+                    },
+                    "quantity": {
+                        "type": "integer",
+                        "default": 0,
+                        "minimum": 0,
+                        "exclusiveMinimum": true
+                    },
+                    "reference": {
+                        "type": "string",
+                        "default": null,
+                        "maxLength": 128,
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "IssueStockRequest": {
+                "properties": {
+                    "sku": {
+                        "type": "string",
+                        "default": ""
+                    },
+                    "quantity": {
+                        "type": "integer",
+                        "default": 0,
+                        "minimum": 0,
+                        "exclusiveMinimum": true
+                    },
+                    "locationCode": {
+                        "title": "Omit to let the allocation strategy pick bins.",
+                        "type": "string",
+                        "default": null,
+                        "nullable": true
+                    },
+                    "reference": {
+                        "type": "string",
+                        "default": null,
+                        "maxLength": 128,
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "TransferStockRequest": {
+                "properties": {
+                    "sku": {
+                        "type": "string",
+                        "default": ""
+                    },
+                    "fromLocationCode": {
+                        "type": "string",
+                        "default": ""
+                    },
+                    "toLocationCode": {
+                        "type": "string",
+                        "default": ""
+                    },
+                    "quantity": {
+                        "type": "integer",
+                        "default": 0,
+                        "minimum": 0,
+                        "exclusiveMinimum": true
+                    },
+                    "reference": {
+                        "type": "string",
+                        "default": null,
+                        "maxLength": 128,
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            }
+        },
+        "securitySchemes": {
+            "ApiKey": {
+                "type": "apiKey",
+                "name": "X-Api-Key",
+                "in": "header"
+            }
+        }
+    },
+    "security": [
+        {
+            "ApiKey": []
+        }
+    ],
+    "tags": [
+        {
+            "name": "Catalog"
+        },
+        {
+            "name": "Stock"
+        }
+    ]
+}
