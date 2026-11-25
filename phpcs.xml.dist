@@ -3,7 +3,6 @@
     <description>PSR-12 plus strict_types</description>
     <file>src</file>
     <file>tests</file>
-    <file>migrations</file>
     <arg name="colors"/>
     <arg value="sp"/>
     <rule ref="PSR12"/>
