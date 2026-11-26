@@ -6,7 +6,7 @@ namespace App\Domain\Enum;
 
 enum MovementType: string
 {
-    case Receipt = 'receipt';
-    case Issue = 'issue';
+    case Receipt  = 'receipt';
+    case Issue    = 'issue';
     case Transfer = 'transfer';
 }

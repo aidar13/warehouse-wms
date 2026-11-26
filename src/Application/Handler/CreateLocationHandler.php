@@ -11,9 +11,9 @@ use App\Domain\Repository\LocationRepositoryInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
 #[AsMessageHandler(bus: 'command.bus')]
-final class CreateLocationHandler
+final readonly class CreateLocationHandler
 {
-    public function __construct(private readonly LocationRepositoryInterface $locations)
+    public function __construct(private LocationRepositoryInterface $locations)
     {
     }
 

@@ -9,9 +9,9 @@ use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Messenger\Stamp\HandledStamp;
 
 /** Thin façade: returns the handler's result and unwraps Messenger's exception wrapper. */
-final class CommandBus
+final readonly class CommandBus
 {
-    public function __construct(private readonly MessageBusInterface $commandBus)
+    public function __construct(private MessageBusInterface $commandBus)
     {
     }
 

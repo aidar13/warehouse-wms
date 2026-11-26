@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional;
 
-use App\Domain\Event\StockLevelChanged;
+use App\Domain\Event\StockLevelChangedEvent;
 use Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport;
 
 final class StockApiTest extends ApiTestCase
@@ -137,8 +137,8 @@ final class StockApiTest extends ApiTestCase
 
         /** @var InMemoryTransport $transport */
         $transport = static::getContainer()->get('messenger.transport.async');
-        $sent = $transport->getSent();
+        $sent      = $transport->getSent();
         $this->assertCount(1, $sent);
-        $this->assertInstanceOf(StockLevelChanged::class, $sent[0]->getMessage());
+        $this->assertInstanceOf(StockLevelChangedEvent::class, $sent[0]->getMessage());
     }
 }

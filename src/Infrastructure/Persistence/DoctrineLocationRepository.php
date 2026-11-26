@@ -8,9 +8,9 @@ use App\Domain\Entity\Location;
 use App\Domain\Repository\LocationRepositoryInterface;
 use Doctrine\ORM\EntityManagerInterface;
 
-final class DoctrineLocationRepository implements LocationRepositoryInterface
+final readonly class DoctrineLocationRepository implements LocationRepositoryInterface
 {
-    public function __construct(private readonly EntityManagerInterface $em)
+    public function __construct(private EntityManagerInterface $em)
     {
     }
 

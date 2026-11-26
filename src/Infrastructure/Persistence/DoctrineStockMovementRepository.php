@@ -8,9 +8,9 @@ use App\Domain\Entity\StockMovement;
 use App\Domain\Repository\StockMovementRepositoryInterface;
 use Doctrine\ORM\EntityManagerInterface;
 
-final class DoctrineStockMovementRepository implements StockMovementRepositoryInterface
+final readonly class DoctrineStockMovementRepository implements StockMovementRepositoryInterface
 {
-    public function __construct(private readonly EntityManagerInterface $em)
+    public function __construct(private EntityManagerInterface $em)
     {
     }
 

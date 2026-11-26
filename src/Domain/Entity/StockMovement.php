@@ -37,7 +37,7 @@ class StockMovement
         private ?string $reference = null,
         ?\DateTimeImmutable $occurredAt = null,
     ) {
-        $this->id = Uuid::v7();
+        $this->id         = Uuid::v7();
         $this->occurredAt = $occurredAt ?? new \DateTimeImmutable();
     }
 

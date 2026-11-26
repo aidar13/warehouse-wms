@@ -7,9 +7,9 @@ namespace App\Infrastructure\Notification;
 use App\Application\Notification\LowStockNotifierInterface;
 use Psr\Log\LoggerInterface;
 
-final class LogLowStockNotifier implements LowStockNotifierInterface
+final readonly class LogLowStockNotifier implements LowStockNotifierInterface
 {
-    public function __construct(private readonly LoggerInterface $logger)
+    public function __construct(private LoggerInterface $logger)
     {
     }
 

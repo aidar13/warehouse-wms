@@ -10,9 +10,9 @@ use App\Domain\Entity\StockItem;
 use App\Domain\Repository\StockItemRepositoryInterface;
 use Doctrine\ORM\EntityManagerInterface;
 
-final class DoctrineStockItemRepository implements StockItemRepositoryInterface
+final readonly class DoctrineStockItemRepository implements StockItemRepositoryInterface
 {
-    public function __construct(private readonly EntityManagerInterface $em)
+    public function __construct(private EntityManagerInterface $em)
     {
     }
 
@@ -48,7 +48,7 @@ final class DoctrineStockItemRepository implements StockItemRepositoryInterface
         // Pending (not yet flushed) changes must be visible to the query.
         $this->em->flush();
 
-        return (int) $this->em->createQueryBuilder()
+        return (int)$this->em->createQueryBuilder()
             ->select('COALESCE(SUM(s.quantity), 0)')
             ->from(StockItem::class, 's')
             ->where('s.product = :product')

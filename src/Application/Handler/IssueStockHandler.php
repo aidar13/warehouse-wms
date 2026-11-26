@@ -15,13 +15,13 @@ use App\Domain\Repository\StockItemRepositoryInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
 #[AsMessageHandler(bus: 'command.bus')]
-final class IssueStockHandler
+final readonly class IssueStockHandler
 {
     public function __construct(
-        private readonly EntityLookup $lookup,
-        private readonly StockItemRepositoryInterface $items,
-        private readonly AllocationStrategyInterface $allocation,
-        private readonly StockLedger $ledger,
+        private EntityLookup $lookup,
+        private StockItemRepositoryInterface $items,
+        private AllocationStrategyInterface $allocation,
+        private StockLedger $ledger,
     ) {
     }
 
@@ -49,14 +49,14 @@ final class IssueStockHandler
     private function allocate(Product $product, int $quantity): array
     {
         $allocations = $this->allocation->allocate($this->items->findByProduct($product), $quantity);
-        $allocated = array_sum(array_map(static fn ($a): int => $a->quantity, $allocations));
+        $allocated   = array_sum(array_map(static fn($a): int => $a->quantity, $allocations));
 
         // All-or-nothing: nothing has been changed yet, so we can simply refuse.
         if ($allocated < $quantity) {
             throw InsufficientStock::for($product->getSku(), $quantity, $allocated);
         }
 
-        return array_map(static fn ($a): array => [$a->item, $a->quantity], $allocations);
+        return array_map(static fn($a): array => [$a->item, $a->quantity], $allocations);
     }
 
     private function explicitItem(Product $product, string $locationCode): StockItem

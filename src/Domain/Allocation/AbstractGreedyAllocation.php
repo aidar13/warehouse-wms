@@ -11,9 +11,9 @@ abstract class AbstractGreedyAllocation implements AllocationStrategyInterface
 {
     final public function allocate(array $items, int $quantity): array
     {
-        $ordered = $this->order($items);
+        $ordered     = $this->order($items);
         $allocations = [];
-        $remaining = $quantity;
+        $remaining   = $quantity;
 
         foreach ($ordered as $item) {
             if ($remaining <= 0) {

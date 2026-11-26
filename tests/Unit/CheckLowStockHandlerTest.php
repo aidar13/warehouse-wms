@@ -8,7 +8,7 @@ use App\Application\Handler\CheckLowStockHandler;
 use App\Application\Notification\LowStockNotifierInterface;
 use App\Application\Service\EntityLookup;
 use App\Domain\Entity\Product;
-use App\Domain\Event\StockLevelChanged;
+use App\Domain\Event\StockLevelChangedEvent;
 use App\Domain\Repository\LocationRepositoryInterface;
 use App\Domain\Repository\ProductRepositoryInterface;
 use App\Domain\Repository\StockItemRepositoryInterface;
@@ -39,7 +39,7 @@ final class CheckLowStockHandlerTest extends TestCase
         $notifier = $this->createMock(LowStockNotifierInterface::class);
         $notifier->expects($this->once())->method('notify')->with('BOX-M', 'Box M', 40, 100);
 
-        ($this->handler(40, $notifier))(new StockLevelChanged('BOX-M'));
+        ($this->handler(40, $notifier))(new StockLevelChangedEvent('BOX-M'));
     }
 
     public function testStaysSilentWhenStockIsEnough(): void
@@ -47,6 +47,6 @@ final class CheckLowStockHandlerTest extends TestCase
         $notifier = $this->createMock(LowStockNotifierInterface::class);
         $notifier->expects($this->never())->method('notify');
 
-        ($this->handler(100, $notifier))(new StockLevelChanged('BOX-M'));
+        ($this->handler(100, $notifier))(new StockLevelChangedEvent('BOX-M'));
     }
 }

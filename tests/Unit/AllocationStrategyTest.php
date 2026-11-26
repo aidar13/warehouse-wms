@@ -18,7 +18,7 @@ final class AllocationStrategyTest extends TestCase
     private function bins(): array
     {
         $product = new Product('PALLET', 'Pallet');
-        $items = [];
+        $items   = [];
         foreach (['A' => 10, 'B' => 40, 'C' => 25] as $code => $qty) {
             $item = new StockItem($product, new Location($code));
             $item->increase($qty);

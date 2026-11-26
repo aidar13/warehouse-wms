@@ -18,7 +18,7 @@ abstract class ApiTestCase extends WebTestCase
         $this->client = static::createClient();
 
         /** @var EntityManagerInterface $em */
-        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $em   = static::getContainer()->get(EntityManagerInterface::class);
         $tool = new SchemaTool($em);
         $tool->dropDatabase();
         $tool->createSchema($em->getMetadataFactory()->getAllMetadata());
@@ -39,7 +39,7 @@ abstract class ApiTestCase extends WebTestCase
         $this->client->request($method, $uri, [], [], $server, $body === null ? null : json_encode($body, \JSON_THROW_ON_ERROR));
 
         /** @var array<string, mixed> $data */
-        $data = json_decode((string) $this->client->getResponse()->getContent(), true) ?? [];
+        $data = json_decode((string)$this->client->getResponse()->getContent(), true) ?? [];
 
         return $data;
     }
@@ -54,6 +54,6 @@ abstract class ApiTestCase extends WebTestCase
 
     protected function assertStatus(int $expected): void
     {
-        $this->assertSame($expected, $this->client->getResponse()->getStatusCode(), (string) $this->client->getResponse()->getContent());
+        $this->assertSame($expected, $this->client->getResponse()->getStatusCode(), (string)$this->client->getResponse()->getContent());
     }
 }

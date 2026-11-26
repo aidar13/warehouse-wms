@@ -9,7 +9,7 @@ final class SmallestStockFirst extends AbstractGreedyAllocation
 {
     protected function order(array $items): array
     {
-        usort($items, static fn ($a, $b): int => [$a->getQuantity(), $a->getLocation()->getCode()]
+        usort($items, static fn($a, $b): int => [$a->getQuantity(), $a->getLocation()->getCode()]
             <=> [$b->getQuantity(), $b->getLocation()->getCode()]);
 
         return $items;

@@ -9,16 +9,16 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 
 #[AsEventListener(event: 'kernel.request', priority: 32)]
-final class ApiKeyListener
+final readonly class ApiKeyListener
 {
-    public function __construct(private readonly string $apiKey)
+    public function __construct(private string $apiKey)
     {
     }
 
     public function __invoke(RequestEvent $event): void
     {
         $request = $event->getRequest();
-        $path = $request->getPathInfo();
+        $path    = $request->getPathInfo();
 
         if (!$event->isMainRequest() || !str_starts_with($path, '/api') || str_starts_with($path, '/api/doc')) {
             return;

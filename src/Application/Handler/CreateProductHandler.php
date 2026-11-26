@@ -11,9 +11,9 @@ use App\Domain\Repository\ProductRepositoryInterface;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
 #[AsMessageHandler(bus: 'command.bus')]
-final class CreateProductHandler
+final readonly class CreateProductHandler
 {
-    public function __construct(private readonly ProductRepositoryInterface $products)
+    public function __construct(private ProductRepositoryInterface $products)
     {
     }
 

@@ -24,7 +24,7 @@ framework:
         failure_transport: failed
 
         routing:
-            App\Domain\Event\StockLevelChanged: async
+            App\Domain\Event\StockLevelChangedEvent: async
 
 when@test:
     framework:

@@ -6,11 +6,11 @@ namespace App\Infrastructure\Notification;
 
 use App\Application\Notification\LowStockNotifierInterface;
 
-final class LowStockNotifierFactory
+final readonly class LowStockNotifierFactory
 {
     public function __construct(
-        private readonly LogLowStockNotifier $log,
-        private readonly HttpLowStockNotifier $http,
+        private LogLowStockNotifier $log,
+        private HttpLowStockNotifier $http,
     ) {
     }
 

@@ -11,11 +11,11 @@ use App\Domain\Repository\LocationRepositoryInterface;
 use App\Domain\Repository\ProductRepositoryInterface;
 
 /** "Find or fail" in one place so handlers do not repeat null checks. */
-final class EntityLookup
+final readonly class EntityLookup
 {
     public function __construct(
-        private readonly ProductRepositoryInterface $products,
-        private readonly LocationRepositoryInterface $locations,
+        private ProductRepositoryInterface $products,
+        private LocationRepositoryInterface $locations,
     ) {
     }
 

@@ -9,7 +9,7 @@ use App\Domain\Entity\Product;
 use App\Domain\Entity\StockItem;
 use App\Domain\Entity\StockMovement;
 use App\Domain\Enum\MovementType;
-use App\Domain\Event\StockLevelChanged;
+use App\Domain\Event\StockLevelChangedEvent;
 use App\Domain\Repository\StockItemRepositoryInterface;
 use App\Domain\Repository\StockMovementRepositoryInterface;
 use Symfony\Component\Messenger\Envelope;
@@ -20,12 +20,12 @@ use Symfony\Component\Messenger\Stamp\DispatchAfterCurrentBusStamp;
  * The only place that changes stock quantities. Every operation writes a movement
  * and announces the change, so handlers stay thin and the rules live in one spot.
  */
-final class StockLedger
+final readonly class StockLedger
 {
     public function __construct(
-        private readonly StockItemRepositoryInterface $items,
-        private readonly StockMovementRepositoryInterface $movements,
-        private readonly MessageBusInterface $eventBus,
+        private StockItemRepositoryInterface $items,
+        private StockMovementRepositoryInterface $movements,
+        private MessageBusInterface $eventBus,
     ) {
     }
 
@@ -76,7 +76,7 @@ final class StockLedger
 
         // Leaves for the async transport only after the surrounding DB transaction has committed.
         $this->eventBus->dispatch(
-            new Envelope(new StockLevelChanged($movement->getProduct()->getSku()), [new DispatchAfterCurrentBusStamp()]),
+            new Envelope(new StockLevelChangedEvent($movement->getProduct()->getSku()), [new DispatchAfterCurrentBusStamp()]),
         );
 
         return $movement;

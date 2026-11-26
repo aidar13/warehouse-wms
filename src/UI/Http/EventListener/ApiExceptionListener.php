@@ -33,7 +33,7 @@ final class ApiExceptionListener
         if ($validation instanceof ValidationFailedException) {
             $errors = [];
             foreach ($validation->getViolations() as $violation) {
-                $errors[$violation->getPropertyPath()][] = (string) $violation->getMessage();
+                $errors[$violation->getPropertyPath()][] = (string)$violation->getMessage();
             }
             $event->setResponse(new JsonResponse(['message' => 'Validation failed.', 'errors' => $errors], 422));
 

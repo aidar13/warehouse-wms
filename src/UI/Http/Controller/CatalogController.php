@@ -18,11 +18,11 @@ use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\Routing\Attribute\Route;
 
 #[OA\Tag(name: 'Catalog')]
-final class CatalogController
+final readonly class CatalogController
 {
     public function __construct(
-        private readonly CommandBus $bus,
-        private readonly StockReport $report,
+        private CommandBus $bus,
+        private StockReport $report,
     ) {
     }
 

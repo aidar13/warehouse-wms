@@ -11,11 +11,11 @@ use App\Domain\Entity\StockMovement;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
 #[AsMessageHandler(bus: 'command.bus')]
-final class ReceiveStockHandler
+final readonly class ReceiveStockHandler
 {
     public function __construct(
-        private readonly EntityLookup $lookup,
-        private readonly StockLedger $ledger,
+        private EntityLookup $lookup,
+        private StockLedger $ledger,
     ) {
     }
 

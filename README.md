@@ -8,7 +8,7 @@ Symfony 7 microservice for warehouse stock: products, storage locations, receivi
 
 - Receive / issue / transfer stock; quantity can never go negative (invariant lives in the `StockItem` entity, plus a DB `CHECK`).
 - **Issue without a location** → an **allocation strategy** picks bins: `largest_first` (fewest picks) or `smallest_first` (consolidate bins). All-or-nothing.
-- Every change writes a `StockMovement` row (ledger) and publishes `StockLevelChanged`.
+- Every change writes a `StockMovement` row (ledger) and publishes `StockLevelChangedEvent`.
 - **Messenger**: commands run on `command.bus` inside one DB transaction (`doctrine_transaction`); events go to `event.bus` → `async` transport, sent only **after the commit** (`DispatchAfterCurrentBusStamp`). The worker re-reads the committed total and, below the product's reorder level, calls `LowStockNotifierInterface` (log or HTTP call to `notification-service`). Retries with back-off, failed transport.
 - REST API with DTO + Validator (`#[MapRequestPayload]`), uniform JSON errors, API-key auth, OpenAPI (NelmioApiDoc, UI at `/api/doc`, export `docs/openapi.json`).
 - Doctrine migration (PostgreSQL, verified with `doctrine:schema:validate`), fixtures, Docker Compose, GitHub Actions.
@@ -83,7 +83,7 @@ Errors: `401` bad key · `404` unknown SKU/location · `409` insufficient stock 
 
 Микросервис на Symfony 7 для склада: товары, ячейки хранения, приёмка, отгрузка (с автоматическим подбором ячеек), перемещения, неизменяемый журнал движений и асинхронные уведомления о низком остатке. Данные вымышленные.
 
-**Возможности.** Остаток не может уйти в минус (инвариант в `StockItem` + `CHECK` в БД). Отгрузка без ячейки — **стратегия аллокации** (`largest_first` — меньше «подходов», `smallest_first` — освобождаем ячейки), всё-или-ничего. Каждое изменение пишет `StockMovement` и публикует `StockLevelChanged`. **Messenger**: команды — на `command.bus` в одной транзакции БД; события уходят в `async` только **после коммита**; воркер перечитывает итог и при остатке ниже порога вызывает `LowStockNotifierInterface` (лог или HTTP в `notification-service`), с ретраями и failed-транспортом.
+**Возможности.** Остаток не может уйти в минус (инвариант в `StockItem` + `CHECK` в БД). Отгрузка без ячейки — **стратегия аллокации** (`largest_first` — меньше «подходов», `smallest_first` — освобождаем ячейки), всё-или-ничего. Каждое изменение пишет `StockMovement` и публикует `StockLevelChangedEvent`. **Messenger**: команды — на `command.bus` в одной транзакции БД; события уходят в `async` только **после коммита**; воркер перечитывает итог и при остатке ниже порога вызывает `LowStockNotifierInterface` (лог или HTTP в `notification-service`), с ретраями и failed-транспортом.
 
 **Архитектура.** UI (Controller → DTO с Assert → CommandBus) → Application (Command → Handler → `StockLedger`; чтение — `StockReport`) → Domain (Entity, интерфейсы репозиториев, стратегии, исключения, события) ← Infrastructure (Doctrine-репозитории, адаптеры нотификаций). Зависимости направлены внутрь. SOLID: тонкие хендлеры (SRP), новая стратегия — новый класс (OCP), всё через интерфейсы и DI (DIP); DRY — единый `StockLedger` и единая обработка исключений; KISS — Doctrine-транспорт вместо брокера.
 
